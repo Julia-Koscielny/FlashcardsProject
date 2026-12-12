@@ -1,11 +1,8 @@
 package com.example.flashcardproject
 
 import android.app.Application
-import androidx.compose.runtime.remember
-import androidx.compose.ui.platform.LocalContext
 import androidx.room.Room
-import com.example.flashcardproject.Data.AppDatabase
-import com.example.flashcardproject.Data.Flashcard.OfflineFlashcardsRepository
+import com.example.flashcardproject.data.AppDatabase
 
 /*
 class FlashcardApp: Application() {

@@ -19,42 +19,27 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.rememberNavController
-import com.example.flashcardproject.Data.AppDatabase
-import com.example.flashcardproject.Data.Flashcard.OfflineFlashcardsRepository
-import com.example.flashcardproject.Data.Folder.OfflineFolderRepository
-import com.example.flashcardproject.Data.StoreObject.OfflineStoreObjectRepository
-import com.example.flashcardproject.Data.User.OfflineUserRepository
-import com.example.flashcardproject.Navigation.FlashcardsAppNavGraph
-import com.example.flashcardproject.Presentation.Composables.NavBarContent
-import com.example.flashcardproject.Presentation.Composables.NavBarScreen
-import com.example.flashcardproject.Presentation.User.UserViewModel
-import com.example.flashcardproject.Presentation.User.UserViewModelFactory
+import com.example.flashcardproject.data.AppDatabase
+import com.example.flashcardproject.data.flashcard.OfflineFlashcardsRepository
+import com.example.flashcardproject.data.folder.OfflineFolderRepository
+import com.example.flashcardproject.data.garden.GardenObjectRepository
+import com.example.flashcardproject.data.garden.OfflineGardenObjectRepository
+import com.example.flashcardproject.data.storeObject.OfflineStoreObjectRepository
+import com.example.flashcardproject.data.user.OfflineUserRepository
+import com.example.flashcardproject.navigation.FlashcardsAppNavGraph
+import com.example.flashcardproject.presentation.composables.NavBarContent
+import com.example.flashcardproject.presentation.user.UserViewModel
+import com.example.flashcardproject.presentation.user.UserViewModelFactory
 
 
 class MainActivity : ComponentActivity() {
     @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
     override fun onCreate(savedInstanceState: Bundle?) {
 
-        Log.d("APP_DEBUG", "MainActivity started")
-
-        Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
-            Log.e("CRASH", "Uncaught exception", throwable)
-        }
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            val database = AppDatabase.getDatabase(applicationContext)
-            val userRepository = OfflineUserRepository(database.userDAO())
 
-            setContent {
-
-                val userViewModel: UserViewModel = viewModel(
-                    factory = UserViewModelFactory(userRepository)
-                )
-
-                LaunchedEffect(Unit) {
-                    userViewModel.ensureUserExists(1L)
-                }
                 FlashcardProjectTheme {
                     Scaffold { padding ->
                         Box(modifier = Modifier.padding(padding)) {
@@ -63,12 +48,10 @@ class MainActivity : ComponentActivity() {
                     }
 
                 }
-            }
         }
 
     }
 
-    // TOP-LVL APP COMPOSABLE
     @Composable
     fun FlashcardsApp() {
         val context = LocalContext.current
@@ -90,6 +73,10 @@ class MainActivity : ComponentActivity() {
             OfflineStoreObjectRepository(app.database.storeObjectDAO())
         }
 
+        val gardenObjectRepository = remember {
+            OfflineGardenObjectRepository(GardenObjectDAO = app.database.gardenObjectDAO(), userId = 1L)
+        }
+
         val navController = rememberNavController()
 
         Column(
@@ -100,6 +87,7 @@ class MainActivity : ComponentActivity() {
                     when (index) {
                         0 -> navController.navigate("folders")
                         1 -> navController.navigate("user/1")
+                        2 -> navController.navigate("Garden")
                         3 -> navController.navigate("Shop")
                     }
                 }
@@ -110,7 +98,8 @@ class MainActivity : ComponentActivity() {
                 flashcardRepository = flashcardRepository,
                 userRepository = userRepository,
                 storeObjectRepository = storeObjectRepository,
-                navController = navController
+                navController = navController,
+                gardenObjectRepository = gardenObjectRepository
             )
         }
     }
