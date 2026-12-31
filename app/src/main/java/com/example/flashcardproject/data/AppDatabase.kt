@@ -16,7 +16,7 @@ import com.example.flashcardproject.data.user.UserDAO
 import com.example.flashcardproject.data.user.UserEnt
 
 
-@Database(entities = [FlashcardEnt::class, FolderEnt::class, UserEnt::class, StoreObjectEnt::class, GardenObjectEnt::class], version = 4)
+@Database(entities = [FlashcardEnt::class, FolderEnt::class, UserEnt::class, StoreObjectEnt::class, GardenObjectEnt::class], version = 5)
 abstract class AppDatabase: RoomDatabase() {
 
     abstract fun flashcardDAO(): FlashcardDAO
@@ -39,6 +39,7 @@ abstract class AppDatabase: RoomDatabase() {
                     AppDatabase::class.java,
                     "app_database"
                 )
+                    .fallbackToDestructiveMigration()
                     .build()
                     .also { INSTANCE = it }
             }

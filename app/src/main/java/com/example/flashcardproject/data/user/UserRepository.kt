@@ -7,13 +7,13 @@ interface UserRepository {
 
     val users: Flow<List<UserUi>>
 
-    suspend fun insertUser(user: UserUi)
+    suspend fun register( username: String, password: String): RegistrationResult
 
-    fun getUserPoints(userId: Long): Flow<Int>
+    fun getUserPoints(userId: Long): Flow<Int?>
 
     suspend fun updatePoints(userId: Long, points: Int): Int?
 
-    suspend fun getPointsOnce(userId: Long): Int
+    suspend fun getPointsOnce(userId: Long): Int?
 
     suspend fun userExists(userId: Long): Boolean
 }

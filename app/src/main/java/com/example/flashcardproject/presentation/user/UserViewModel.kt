@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.flashcardproject.data.garden.GardenObjectRepository
+import com.example.flashcardproject.data.user.RegistrationResult
 import com.example.flashcardproject.data.user.UserRepository
 import com.example.flashcardproject.presentation.gardenObjectUi.GardenObjectUi
 import com.example.flashcardproject.presentation.storeObject.StoreObjectUi
@@ -20,11 +21,15 @@ class UserViewModel(
     private val userRepository: UserRepository,
     private val gardenObjectRepository: GardenObjectRepository
 ): ViewModel() {
+
+    private val _registrationResult = MutableSharedFlow<RegistrationResult>()
+    val registrationResult = _registrationResult.asSharedFlow()
     private val _user_uiState = MutableStateFlow(UserStateUi(emptyList()))
     var userUiState : StateFlow<UserStateUi> = _user_uiState
 
     private val _gardenObjects = MutableStateFlow<List<GardenObjectUi>>(emptyList())
     val gardenObjects: StateFlow<List<GardenObjectUi>> = _gardenObjects
+
 
 
     init {
@@ -41,14 +46,13 @@ class UserViewModel(
         }
     }
 
-
-    fun ensureUserExists(userId: Long){
+    fun register(username: String, password: String){
         viewModelScope.launch {
-                if (!userRepository.userExists(userId)){
-                    userRepository.insertUser(UserUi(userId,"0"))
-                }
-            }
+            val result = userRepository.register(username,password)
+            _registrationResult.emit(result)
         }
+
+    }
 
     fun getUserPoints(userId: Long): Flow<String> {
         return userRepository
@@ -67,7 +71,7 @@ class UserViewModel(
 
             val currentPoints = userRepository.getPointsOnce(userId)
 
-            if (currentPoints >= item.price) {
+            if (currentPoints != null && currentPoints  >= item.price) {
 
                 userRepository.updatePoints(userId, -item.price)
 

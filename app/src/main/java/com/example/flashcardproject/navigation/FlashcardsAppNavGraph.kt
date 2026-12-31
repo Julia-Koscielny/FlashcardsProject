@@ -37,6 +37,7 @@ import com.example.flashcardproject.presentation.storeObject.StoreObjectViewMode
 import com.example.flashcardproject.presentation.user.UserViewModel
 import com.example.flashcardproject.presentation.user.UserViewModelFactory
 import com.example.flashcardproject.presentation.composables.Garden.Garden
+import com.example.flashcardproject.presentation.registration.RegistrationScreen
 
 
 @Composable
@@ -81,8 +82,6 @@ fun FlashcardsAppNavGraph(
         factory = userViewModelFactory
     )
 
-    LaunchedEffect(Unit) { userViewModel.ensureUserExists(currentUserId) }
-
 
     //Store Object ViewModel
     val storeObjectViewModelFactory = remember {
@@ -96,9 +95,23 @@ fun FlashcardsAppNavGraph(
 
     NavHost(
         navController = navController,
-        startDestination = "folders",
+        startDestination = "registration",
         modifier = modifier
     ) {
+
+        composable("registration"){
+            RegistrationScreen(
+                userViewModel = userViewModel,
+                onRegistrationSuccess = {
+                    userId ->
+                    navController.navigate("user/$userId"){
+                        popUpTo("register"){
+                            inclusive = true
+                        }
+                    }
+
+                })
+        }
         composable("folders") {
             FoldersInterfaceScreen(
                 viewModel = folderViewModel,

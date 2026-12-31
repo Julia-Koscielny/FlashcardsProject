@@ -1,6 +1,5 @@
 package com.example.flashcardproject.data.user
-
-import com.example.flashcardproject.mappers.user.toEnt
+import com.example.flashcardproject.data.security.PasswordHasher
 import com.example.flashcardproject.mappers.user.toUI
 import com.example.flashcardproject.presentation.user.UserUi
 import kotlinx.coroutines.flow.Flow
@@ -13,18 +12,44 @@ class OfflineUserRepository(private val userDAO: UserDAO): UserRepository {
                 list.map{it.toUI()}
             }
 
-    override suspend fun insertUser(user: UserUi) {
-        userDAO.insertUser(user.toEnt())
+    override suspend fun register(username: String, password: String): RegistrationResult {
+        val codeUsername = username.trim().lowercase()
+
+        if (codeUsername.isBlank() || password.isBlank()){
+            return RegistrationResult.Error
+        }
+
+        if(userDAO.usernameExists(codeUsername)){
+            return RegistrationResult.UsernameTaken
+        }
+
+        val salt = PasswordHasher.generateSalt()
+        val passwordHash = PasswordHasher.hashPassword(password,salt)
+
+        val user = UserEnt(
+            username = codeUsername,
+            passwordHash = passwordHash,
+            salt = salt
+        )
+
+        val userId = userDAO.insertUser(user)
+
+        return if (userId != -1L){
+            RegistrationResult.Success(userId)
+        } else {
+            RegistrationResult.UsernameTaken
+        }
     }
 
-    override fun getUserPoints(userId: Long): Flow<Int> =
+
+    override fun getUserPoints(userId: Long): Flow<Int?> =
         userDAO.getUserPoints(userId)
 
     override suspend fun updatePoints(userId: Long, points: Int): Int? {
         return userDAO.updatePoints(userId, points)
     }
 
-    override suspend fun getPointsOnce(userId: Long): Int {
+    override suspend fun getPointsOnce(userId: Long): Int? {
        return userDAO.getPointsOne(userId)
     }
 
