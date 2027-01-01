@@ -28,7 +28,8 @@ import androidx.compose.ui.unit.sp
 @Composable
 fun RegistrationScreen(
     userViewModel: UserViewModel,
-   onRegistrationSuccess: (Long) -> Unit
+    onRegistrationSuccess: (Long) -> Unit,
+    onLoginClick: () -> Unit
 ) {
    var username by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
@@ -71,7 +72,7 @@ fun RegistrationScreen(
         OutlinedTextField(
             value = username,
             onValueChange = {username = it},
-            label = {Text("User name")},
+            label = {Text("Username")},
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(bottom = 16.dp),
@@ -111,5 +112,9 @@ fun RegistrationScreen(
         ) {
             Text(text = "Submit", fontSize = 16.sp)
         }
+
+        Button(
+            onClick = onLoginClick
+        ){}
     }
 }

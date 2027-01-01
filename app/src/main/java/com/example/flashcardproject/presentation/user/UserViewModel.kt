@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.flashcardproject.data.garden.GardenObjectRepository
+import com.example.flashcardproject.data.user.LogInResult
 import com.example.flashcardproject.data.user.RegistrationResult
 import com.example.flashcardproject.data.user.UserRepository
 import com.example.flashcardproject.presentation.gardenObjectUi.GardenObjectUi
@@ -24,6 +25,10 @@ class UserViewModel(
 
     private val _registrationResult = MutableSharedFlow<RegistrationResult>()
     val registrationResult = _registrationResult.asSharedFlow()
+
+    private val _logInResult = MutableSharedFlow<LogInResult>()
+
+    val logInResult = _logInResult.asSharedFlow()
     private val _user_uiState = MutableStateFlow(UserStateUi(emptyList()))
     var userUiState : StateFlow<UserStateUi> = _user_uiState
 
@@ -51,7 +56,13 @@ class UserViewModel(
             val result = userRepository.register(username,password)
             _registrationResult.emit(result)
         }
+    }
 
+    fun logIn(username: String, password: String){
+        viewModelScope.launch {
+            val result = userRepository.logIn(username,password)
+            _logInResult.emit(result)
+        }
     }
 
     fun getUserPoints(userId: Long): Flow<String> {

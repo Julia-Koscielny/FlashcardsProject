@@ -37,6 +37,7 @@ import com.example.flashcardproject.presentation.storeObject.StoreObjectViewMode
 import com.example.flashcardproject.presentation.user.UserViewModel
 import com.example.flashcardproject.presentation.user.UserViewModelFactory
 import com.example.flashcardproject.presentation.composables.Garden.Garden
+import com.example.flashcardproject.presentation.composables.User.LogInScreen
 import com.example.flashcardproject.presentation.registration.RegistrationScreen
 
 
@@ -95,22 +96,40 @@ fun FlashcardsAppNavGraph(
 
     NavHost(
         navController = navController,
-        startDestination = "registration",
+        startDestination = "register",
         modifier = modifier
     ) {
 
-        composable("registration"){
+        composable("register") {
             RegistrationScreen(
                 userViewModel = userViewModel,
-                onRegistrationSuccess = {
-                    userId ->
-                    navController.navigate("user/$userId"){
-                        popUpTo("register"){
+
+                onRegistrationSuccess = { userId ->
+                    navController.navigate("user/$userId") {
+                        popUpTo("register") {
                             inclusive = true
                         }
                     }
+                },
 
-                })
+                onLoginClick = {
+                    navController.navigate("login")
+                }
+            )
+        }
+
+        composable("logIn"){
+            LogInScreen(
+                viewModel = userViewModel,
+                onLoginSuccess = {
+                    userId ->
+                    navController.navigate("user/$userId"){
+                        popUpTo("logIn"){
+                            inclusive = true
+                        }
+                    }
+                }
+            )
         }
         composable("folders") {
             FoldersInterfaceScreen(

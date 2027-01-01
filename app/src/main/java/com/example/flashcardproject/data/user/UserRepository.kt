@@ -9,6 +9,8 @@ interface UserRepository {
 
     suspend fun register( username: String, password: String): RegistrationResult
 
+    suspend fun logIn (username: String, password: String): LogInResult
+
     fun getUserPoints(userId: Long): Flow<Int?>
 
     suspend fun updatePoints(userId: Long, points: Int): Int?

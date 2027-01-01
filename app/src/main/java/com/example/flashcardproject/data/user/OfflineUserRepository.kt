@@ -41,6 +41,32 @@ class OfflineUserRepository(private val userDAO: UserDAO): UserRepository {
         }
     }
 
+    override suspend fun logIn(username: String, password: String): LogInResult {
+        val codeUsername = username.trim().lowercase()
+
+        if (codeUsername.isBlank() || password.isBlank()){
+            return LogInResult.Error
+        }
+
+        val user = userDAO.getUserByUsername(codeUsername)
+
+        if(user ==null){
+            return LogInResult.Error
+        }
+
+        val isPasswordCorrect = PasswordHasher.verifyPassword(
+            password = password,
+            salt = user.salt,
+            expectedHash = user.passwordHash
+        )
+
+        return if (isPasswordCorrect){
+            LogInResult.Success(user.id)
+        } else{
+            LogInResult.Error
+        }
+    }
+
 
     override fun getUserPoints(userId: Long): Flow<Int?> =
         userDAO.getUserPoints(userId)
